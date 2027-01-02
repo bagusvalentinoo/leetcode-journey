@@ -12,34 +12,29 @@ public class Solution
 {
   public int SecondHighest(string s)
   {
-    // Initialize largest and second largest digits as not found
-    int largest = -1,
-        secondLargest = -1;
+    // Track presence of digits 0-9 on the stack
+    Span<bool> digits = stackalloc bool[10];
 
-    // Iterate through each character in the string
+    // Mark each digit character found in the string
     foreach (char currentChar in s)
+      if (char.IsDigit(currentChar)) digits[currentChar - '0'] = true;
+
+    // Track whether the largest digit has already been seen
+    bool foundLargest = false;
+
+    // Scan from 9 down to 0 to find the second largest digit
+    for (int digit = 9; digit >= 0; digit--)
     {
-      // Skip non-digit characters
-      if (currentChar < '0' || currentChar > '9') continue;
+      // Skip digits not present in the string
+      if (!digits[digit]) continue;
+      // Return the second largest digit once the largest has been passed
+      if (foundLargest) return digit;
 
-      // Convert digit character to numeric value
-      int digit = currentChar - '0';
-
-      // If digit is greater than largest
-      if (digit > largest)
-      {
-        // Shift largest to second largest
-        secondLargest = largest;
-        // Update largest with current digit
-        largest = digit;
-      }
-      // If digit is distinct from largest and greater than second largest
-      else if (digit < largest && digit > secondLargest)
-        // Update second largest
-        secondLargest = digit;
+      // Mark the largest digit as seen
+      foundLargest = true;
     }
 
-    // Return second largest digit or -1 if it does not exist
-    return secondLargest;
+    // Return -1 if fewer than two distinct digits exist
+    return -1;
   }
 }
